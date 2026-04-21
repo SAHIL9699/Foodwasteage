@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodBridge — Smart Food Redistribution</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #0d3d22;
+    --green-mid: #1a6b3c;
+    --green-bright: #2ec269;
+    --green-light: #a8f0c6;
+    --orange: #ff6b35;
+    --orange-light: #ffede6;
+    --cream: #f7faf3;
+    --white: #ffffff;
+    --dark: #0a1f0a;
+    --gray: #6b7c6b;
+    --gray-light: #e8efe8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    overflow-x: hidden;
+  }
+
+  /* ── PAGE SYSTEM ── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── NAVBAR ── */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 70px;
+    background: rgba(13,61,34,0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(46,194,105,0.2);
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--white);
+    display: flex; align-items: center; gap: 0.6rem;
+    cursor: pointer;
+  }
+  .nav-logo span { color: var(--green-bright); }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--green-bright);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .nav-links { display: flex; align-items: center; gap: 2rem; }
+  .nav-links a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--green-bright); }
+  .nav-cta {
+    background: var(--orange);
+    color: white !important;
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 600 !important;
+  }
+  .nav-cta:hover { background: #e05520 !important; color: white !important; }
+
+  /* ── HERO ── */
+  #page-home { padding-top: 70px; }
+  .hero {
+    position: relative;
+    min-height: calc(100vh - 70px);
+    display: flex; align-items: center;
+    background: var(--green-dark);
+    overflow: hidden;
+  }
+  .hero-bg-circles {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .hero-bg-circles::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -100px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(46,194,105,0.18) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-bg-circles::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,107,53,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-inner {
+    position: relative; z-index: 1;
+    max-width: 1200px; margin: 0 auto;
+    padding: 5rem 2.5rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(46,194,105,0.15);
+    border: 1px solid rgba(46,194,105,0.35);
+    color: var(--green-bright);
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3.8rem;
+    line-height: 1.1;
+    color: white;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero-title em { color: var(--green-bright); font-style: normal; }
+  .hero-subtitle {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    max-width: 480px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.8rem 1.8rem;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--green-bright); color: var(--dark); }
+  .btn-primary:hover { background: #25a857; transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.3); }
+  .btn-outline:hover { border-color: var(--green-bright); color: var(--green-bright); }
+  .btn-orange { background: var(--orange); color: white; }
+  .btn-orange:hover { background: #e05520; transform: translateY(-1px); }
+
+  /* Hero Cards */
+  .hero-visual {
+    display: flex; flex-direction: column; gap: 1rem;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 1.4rem 1.6rem;
+    display: flex; align-items: center; gap: 1.2rem;
+    transition: transform 0.2s;
+  }
+  .stat-card:hover { transform: translateX(6px); }
+  .stat-icon {
+    width: 50px; height: 50px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; flex-shrink: 0;
+  }
+  .stat-icon.green { background: rgba(46,194,105,0.2); }
+  .stat-icon.orange { background: rgba(255,107,53,0.2); }
+  .stat-icon.purple { background: rgba(139,92,246,0.2); }
+  .stat-num { font-family: 'Space Mono', monospace; font-size: 1.6rem; font-weight: 700; color: white; }
+  .stat-label { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-top: 0.1rem; }
+
+  /* ── HOW IT WORKS ── */
+  .section {
+    padding: 6rem 2.5rem;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .section-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green-mid);
+    margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.8rem;
+    line-height: 1.15;
+    color: var(--dark);
+    margin-bottom: 1rem;
+  }
+  .section-sub {
+    font-size: 1rem;
+    color: var(--gray);
+    max-width: 540px;
+    line-height: 1.7;
+    margin-bottom: 3.5rem;
+  }
+
+  .flow-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+  }
+  .flow-card {
+    background: white;
+    border: 1px solid var(--gray-light);
+    border-radius: 20px;
+    padding: 2rem;
+    position: relative;
+    transition: box-shadow 0.3s, transform 0.3s;
+  }
+  .flow-card:hover { box-shadow: 0 16px 48px rgba(0,0,0,0.08); transform: translateY(-4px); }
+  .flow-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--green-bright);
+    letter-spacing: 0.1em;
+    margin-bottom: 1.2rem;
+  }
+  .flow-emoji { font-size: 2.2rem; margin-bottom: 1rem; display: block; }
+  .flow-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--dark);
+    margin-bottom: 0.6rem;
+  }
+  .flow-desc { font-size: 0.9rem; color: var(--gray); line-height: 1.6; }
+  .flow-card::after {
+    content: '→';
+    position: absolute; right: -1.2rem; top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem; color: var(--green-bright);
+    font-weight: 700;
+  }
+  .flow-card:last-child::after { display: none; }
+
+  /* ── ALGORITHMS ── */
+  .algo-section { background: var(--green-dark); padding: 6rem 2.5rem; }
+  .algo-inner { max-width: 1200px; margin: 0 auto; }
+  .algo-section .section-tag { color: var(--green-light); }
+  .algo-section .section-title { color: white; }
+  .algo-section .section-sub { color: rgba(255,255,255,0.55); }
+  .algo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .algo-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: background 0.3s;
+  }
+  .algo-card:hover { background: rgba(255,255,255,0.09); }
+  .algo-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--green-bright);
+    opacity: 0.35;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .algo-title { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: white; margin-bottom: 0.5rem; }
+  .algo-desc { font-size: 0.88rem; color: rgba(255,255,255,0.5); line-height: 1.65; margin-bottom: 1.2rem; }
+  .algo-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .algo-tag {
+    background: rgba(46,194,105,0.15);
+    color: var(--green-bright);
+    border-radius: 6px;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── LOGIN PORTAL ── */
+  .portal-section { background: var(--cream); padding: 6rem 2.5rem; }
+  .portal-inner { max-width: 1200px; margin: 0 auto; }
+  .portal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .portal-card {
+    background: white;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid var(--gray-light);
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+  }
+  .portal-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(0,0,0,0.1); }
+  .portal-card-top {
+    padding: 2.5rem 2rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .portal-card-top.restaurant { background: linear-gradient(135deg, #0d3d22 0%, #1a6b3c 100%); }
+  .portal-card-top.ngo { background: linear-gradient(135deg, #7c2d12 0%, #c2410c 100%); }
+  .portal-card-top.admin { background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 100%); }
+  .portal-card-top::after {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 120px; height: 120px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .portal-card-icon { font-size: 2.8rem; margin-bottom: 1rem; display: block; position: relative; z-index: 1; }
+  .portal-card-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: white;
+    margin-bottom: 0.4rem;
+    position: relative; z-index: 1;
+  }
+  .portal-card-desc { font-size: 0.85rem; color: rgba(255,255,255,0.65); position: relative; z-index: 1; }
+  .portal-card-bottom { padding: 1.5rem 2rem 2rem; }
+  .portal-feature {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 0.87rem; color: var(--gray);
+    margin-bottom: 0.6rem;
+  }
+  .portal-feature::before { content: '✓'; color: var(--green-bright); font-weight: 700; }
+  .portal-login-btn {
+    display: block; width: 100%; margin-top: 1.5rem;
+    padding: 0.85rem;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .portal-login-btn.restaurant { background: var(--green-dark); color: white; }
+  .portal-login-btn.restaurant:hover { background: var(--green-mid); }
+  .portal-login-btn.ngo { background: #c2410c; color: white; }
+  .portal-login-btn.ngo:hover { background: #9a3009; }
+  .portal-login-btn.admin { background: #3730a3; color: white; }
+  .portal-login-btn.admin:hover { background: #2e27b5; }
+
+  /* ── LOGIN MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: white;
+    border-radius: 24px;
+    width: 440px; max-width: 95vw;
+    overflow: hidden;
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.92) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-header {
+    padding: 2.2rem 2.2rem 1.5rem;
+    position: relative;
+  }
+  .modal-header.restaurant { background: linear-gradient(135deg, #0d3d22, #1a6b3c); }
+  .modal-header.ngo { background: linear-gradient(135deg, #7c2d12, #c2410c); }
+  .modal-header.admin { background: linear-gradient(135deg, #1e1b4b, #3730a3); }
+  .modal-close {
+    position: absolute; top: 1.2rem; right: 1.2rem;
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.2);
+    border: none; border-radius: 8px;
+    color: white; font-size: 1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.35); }
+  .modal-icon { font-size: 2.5rem; margin-bottom: 0.8rem; display: block; }
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: white; }
+  .modal-subtitle { font-size: 0.88rem; color: rgba(255,255,255,0.65); margin-top: 0.3rem; }
+  .modal-body { padding: 2rem 2.2rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-label {
+    display: block;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+  }
+  .form-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--gray-light);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.93rem;
+    color: var(--dark);
+    background: var(--cream);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-input:focus { border-color: var(--green-bright); background: white; }
+  .form-row { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  .form-hint { font-size: 0.78rem; color: var(--gray); margin-top: 0.4rem; }
+  .demo-creds {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 1.2rem;
+    font-size: 0.82rem;
+    color: #166534;
+  }
+  .demo-creds strong { display: block; margin-bottom: 0.3rem; }
+  .modal-submit {
+    width: 100%;
+    padding: 0.9rem;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+  }
+  .modal-submit.restaurant { background: var(--green-dark); color: white; }
+  .modal-submit.restaurant:hover { background: var(--green-mid); }
+  .modal-submit.ngo { background: #c2410c; color: white; }
+  .modal-submit.ngo:hover { background: #9a3009; }
+  .modal-submit.admin { background: #3730a3; color: white; }
+  .modal-submit.admin:hover { background: #2e27b5; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.85rem;
+  }
+  footer strong { color: var(--green-bright); }
+
+  /* ── PAGE 2: DASHBOARD ── */
+  #page-dashboard {
+    padding-top: 70px;
+    background: var(--cream);
+    min-height: 100vh;
+  }
+  .dash-header {
+    background: white;
+    border-bottom: 1px solid var(--gray-light);
+    padding: 1.5rem 2.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .dash-welcome { font-family: 'DM Serif Display', serif; font-size: 1.8rem; }
+  .dash-role-badge {
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .dash-role-badge.restaurant { background: #d1fae5; color: #065f46; }
+  .dash-role-badge.ngo { background: #fee2e2; color: #7f1d1d; }
+  .dash-role-badge.admin { background: #ede9fe; color: #4c1d95; }
+  .dash-body { padding: 2rem 2.5rem; max-width: 1200px; margin: 0 auto; }
+
+  /* Stats row */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+  .stat-box {
+    background: white;
+    border: 1px solid var(--gray-light);
+    border-radius: 16px;
+    padding: 1.4rem;
+  }
+  .stat-box-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 0.25rem;
+  }
+  .stat-box-label { font-size: 0.83rem; color: var(--gray); }
+  .stat-box-icon { font-size: 1.4rem; margin-bottom: 0.7rem; }
+
+  /* Two-col layout */
+  .dash-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem; }
+  .panel {
+    background: white;
+    border: 1px solid var(--gray-light);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid var(--gray-light);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-title { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--dark); }
+  .panel-body { padding: 1rem; }
+
+  /* Listing form */
+  .listing-form { padding: 1.2rem 1.5rem; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .span-2 { grid-column: span 2; }
+
+  /* Food items table */
+  .food-table { width: 100%; border-collapse: collapse; }
+  .food-table th {
+    text-align: left;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.6rem 0.8rem;
+    background: var(--cream);
+  }
+  .food-table td { padding: 0.75rem 0.8rem; border-top: 1px solid var(--gray-light); font-size: 0.88rem; }
+  .status-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .status-badge.pending { background: #fef3c7; color: #92400e; }
+  .status-badge.matched { background: #d1fae5; color: #065f46; }
+  .status-badge.delivered { background: #dbeafe; color: #1e40af; }
+  .status-badge.available { background: #f0fdf4; color: #166534; }
+
+  /* Map placeholder */
+  .route-map {
+    background: var(--green-dark);
+    border-radius: 16px;
+    padding: 2rem;
+    min-height: 220px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .route-map::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232ec269' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .route-map-icon { font-size: 3rem; margin-bottom: 1rem; position: relative; z-index: 1; }
+  .route-map p { font-size: 0.9rem; position: relative; z-index: 1; }
+  .route-nodes {
+    display: flex; align-items: center; gap: 0.5rem;
+    margin-top: 1.2rem; position: relative; z-index: 1;
+  }
+  .route-node {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(46,194,105,0.4);
+    border-radius: 8px;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.78rem;
+    color: var(--green-light);
+    font-weight: 600;
+    font-family: 'Space Mono', monospace;
+  }
+  .route-arrow { color: var(--green-bright); font-size: 0.9rem; }
+
+  /* NGO requests */
+  .ngo-req {
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--gray-light);
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .ngo-req:last-child { border-bottom: none; }
+  .ngo-req-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: #fef3c7;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .ngo-req-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.15rem; }
+  .ngo-req-detail { font-size: 0.8rem; color: var(--gray); }
+  .ngo-req-action {
+    margin-left: auto;
+    padding: 0.4rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    background: var(--green-dark);
+    color: white;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .ngo-req-action:hover { background: var(--green-mid); }
+  .ngo-req-action.orange { background: var(--orange); }
+  .ngo-req-action.orange:hover { background: #e05520; }
+
+  /* Admin stats */
+  .admin-chart {
+    padding: 1rem 1.5rem 1.5rem;
+  }
+  .chart-bars {
+    display: flex; align-items: flex-end; gap: 0.6rem;
+    height: 120px;
+  }
+  .chart-bar-wrap { display: flex; flex-direction: column; align-items: center; flex: 1; }
+  .chart-bar {
+    width: 100%;
+    background: var(--green-bright);
+    border-radius: 6px 6px 0 0;
+    transition: opacity 0.2s;
+  }
+  .chart-bar:hover { opacity: 0.8; }
+  .chart-bar-label { font-size: 0.7rem; color: var(--gray); margin-top: 0.4rem; font-family: 'Space Mono', monospace; }
+
+  /* Logout button */
+  .logout-btn {
+    background: none;
+    border: 1.5px solid var(--gray-light);
+    color: var(--gray);
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: #ef4444; color: #ef4444; }
+
+  /* Alert */
+  .alert {
+    padding: 1rem 1.4rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex; align-items: center; gap: 0.7rem;
+  }
+  .alert.success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+  .alert.info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 2rem; padding: 2.5rem 1.2rem; }
+    .hero-title { font-size: 2.6rem; }
+    .flow-grid, .algo-grid, .portal-grid { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: 1fr 1fr; }
+    .dash-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .span-2 { grid-column: span 1; }
+    .section { padding: 4rem 1.2rem; }
+  }
+
+  /* Tab system for dashboard sections */
+  .dash-tabs {
+    display: flex; gap: 0.4rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--gray-light);
+    padding-bottom: 0;
+  }
+  .dash-tab {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gray);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+  .dash-tab.active { color: var(--green-dark); border-bottom-color: var(--green-dark); }
+  .dash-tab-panel { display: none; }
+  .dash-tab-panel.active { display: block; }
+
+  /* Notification dot */
+  .notif-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--orange);
+    border-radius: 50%;
+    margin-left: 0.3rem;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 1: LANDING PAGE
+═══════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-logo" onclick="scrollToSection('hero')">
+      <div class="logo-icon">🌿</div>
+      Food<span>Bridge</span>
+    </div>
+    <div class="nav-links">
+      <a onclick="scrollToSection('how-it-works')">How It Works</a>
+      <a onclick="scrollToSection('algorithms')">Algorithms</a>
+      <a onclick="scrollToSection('portals')">Portals</a>
+      <a class="nav-cta" onclick="scrollToSection('portals')">Login →</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-bg-circles"></div>
+    <div class="hero-inner">
+      <div>
+        <div class="hero-badge">🌱 Smart Food Redistribution System</div>
+        <h1 class="hero-title">
+          Zero Waste.<br>
+          <em>Maximum Impact.</em>
+        </h1>
+        <p class="hero-subtitle">
+          An algorithm-powered platform connecting restaurants with surplus food to NGOs and shelters — using graph shortest-path and greedy optimization for maximum efficiency.
+        </p>
+        <div class="hero-btns">
+          <button class="btn btn-primary" onclick="scrollToSection('portals')">Get Started →</button>
+          <button class="btn btn-outline" onclick="scrollToSection('how-it-works')">How It Works</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="stat-card">
+          <div class="stat-icon green">🍽️</div>
+          <div>
+            <div class="stat-num">2,847</div>
+            <div class="stat-label">Meals Redistributed Today</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">🏪</div>
+          <div>
+            <div class="stat-num">134</div>
+            <div class="stat-label">Active Restaurant Partners</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">🤝</div>
+          <div>
+            <div class="stat-num">89</div>
+            <div class="stat-label">NGOs & Shelters Served</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <div id="how-it-works">
+    <div class="section">
+      <div class="section-tag">Process</div>
+      <h2 class="section-title">How FoodBridge Works</h2>
+      <p class="section-sub">Three simple steps powered by advanced algorithms to connect surplus food with people who need it most.</p>
+      <div class="flow-grid">
+        <div class="flow-card">
+          <div class="flow-num">STEP 01</div>
+          <span class="flow-emoji">🍲</span>
+          <div class="flow-title">Restaurant Lists Surplus</div>
+          <p class="flow-desc">Restaurants log in and list their surplus food — type, quantity, expiry window, and pickup location — in real time via our portal.</p>
+        </div>
+        <div class="flow-card">
+          <div class="flow-num">STEP 02</div>
+          <span class="flow-emoji">⚙️</span>
+          <div class="flow-title">Algorithm Matches & Routes</div>
+          <p class="flow-desc">Our matching algorithm pairs food with the best NGO. Dijkstra's shortest path then computes the most efficient delivery route.</p>
+        </div>
+        <div class="flow-card">
+          <div class="flow-num">STEP 03</div>
+          <span class="flow-emoji">🤝</span>
+          <div class="flow-title">NGO Receives Delivery</div>
+          <p class="flow-desc">The matched NGO is notified, confirms receipt, and the food reaches people in need — tracked end-to-end on the dashboard.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALGORITHMS -->
+  <div class="algo-section" id="algorithms">
+    <div class="algo-inner">
+      <div class="section-tag">Technology</div>
+      <h2 class="section-title" style="color:white;">Algorithms Under the Hood</h2>
+      <p class="section-sub">What makes FoodBridge unique is the application of advanced data structures and algorithms — not just a simple listing app.</p>
+      <div class="algo-grid">
+        <div class="algo-card">
+          <div class="algo-num">01</div>
+          <div class="algo-title">Matching Algorithm</div>
+          <p class="algo-desc">Pairs each food listing with the most suitable NGO based on food type compatibility, capacity needs, proximity, and time constraints using priority queues.</p>
+          <div class="algo-tags">
+            <span class="algo-tag">Priority Queue</span>
+            <span class="algo-tag">Hash Map</span>
+            <span class="algo-tag">Greedy</span>
+          </div>
+        </div>
+        <div class="algo-card">
+          <div class="algo-num">02</div>
+          <div class="algo-title">Graph Shortest Path</div>
+          <p class="algo-desc">Models the city as a weighted graph where nodes are locations and edges are road distances. Dijkstra's algorithm finds the optimal delivery path.</p>
+          <div class="algo-tags">
+            <span class="algo-tag">Dijkstra's</span>
+            <span class="algo-tag">Min-Heap</span>
+            <span class="algo-tag">Adjacency List</span>
+          </div>
+        </div>
+        <div class="algo-card">
+          <div class="algo-num">03</div>
+          <div class="algo-title">Greedy Optimization</div>
+          <p class="algo-desc">When multiple pickups are required, greedy heuristics schedule the optimal multi-stop route, maximizing total food delivered within vehicle and time limits.</p>
+          <div class="algo-tags">
+            <span class="algo-tag">Greedy Heuristic</span>
+            <span class="algo-tag">Sorted Lists</span>
+            <span class="algo-tag">Multi-stop</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN PORTALS -->
+  <div class="portal-section" id="portals">
+    <div class="portal-inner">
+      <div class="section-tag">Access</div>
+      <h2 class="section-title">Choose Your Portal</h2>
+      <p class="section-sub">Three dedicated login portals — each tailored to your role in the food redistribution network.</p>
+      <div class="portal-grid">
+
+        <!-- Restaurant -->
+        <div class="portal-card" onclick="openModal('restaurant')">
+          <div class="portal-card-top restaurant">
+            <span class="portal-card-icon">🏪</span>
+            <div class="portal-card-name">Restaurant Portal</div>
+            <div class="portal-card-desc">For food donors & restaurant partners</div>
+          </div>
+          <div class="portal-card-bottom">
+            <div class="portal-feature">List surplus food in real-time</div>
+            <div class="portal-feature">View matched NGO assignments</div>
+            <div class="portal-feature">Track pickup & delivery status</div>
+            <div class="portal-feature">View your impact reports</div>
+            <button class="portal-login-btn restaurant" onclick="event.stopPropagation(); openModal('restaurant')">
+              Login as Restaurant →
+            </button>
+          </div>
+        </div>
+
+        <!-- NGO -->
+        <div class="portal-card" onclick="openModal('ngo')">
+          <div class="portal-card-top ngo">
+            <span class="portal-card-icon">🏘️</span>
+            <div class="portal-card-name">NGO / Receiver Portal</div>
+            <div class="portal-card-desc">For NGOs, shelters & community kitchens</div>
+          </div>
+          <div class="portal-card-bottom">
+            <div class="portal-feature">Browse available food listings</div>
+            <div class="portal-feature">Receive algorithm-matched donations</div>
+            <div class="portal-feature">View optimized delivery routes</div>
+            <div class="portal-feature">Confirm receipts & track history</div>
+            <button class="portal-login-btn ngo" onclick="event.stopPropagation(); openModal('ngo')">
+              Login as NGO →
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin -->
+        <div class="portal-card" onclick="openModal('admin')">
+          <div class="portal-card-top admin">
+            <span class="portal-card-icon">⚙️</span>
+            <div class="portal-card-name">Admin Portal</div>
+            <div class="portal-card-desc">For system administrators & coordinators</div>
+          </div>
+          <div class="portal-card-bottom">
+            <div class="portal-feature">Manage all restaurants & NGOs</div>
+            <div class="portal-feature">Monitor live redistribution activity</div>
+            <div class="portal-feature">Configure matching algorithms</div>
+            <div class="portal-feature">Full analytics & reporting</div>
+            <button class="portal-login-btn admin" onclick="event.stopPropagation(); openModal('admin')">
+              Login as Admin →
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>🌿 <strong>FoodBridge</strong> — Smart Food Waste Redistribution System &nbsp;|&nbsp; Advanced Data Structures Project 2025-26</p>
+    <p style="margin-top:0.5rem; font-size:0.78rem;">Matching Algorithm · Graph Shortest Path · Greedy Optimization</p>
+  </footer>
+</div><!-- /page-home -->
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 2: DASHBOARD (dynamic by role)
+═══════════════════════════════════════════ -->
+<div id="page-dashboard" class="page">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-logo" onclick="goHome()">
+      <div class="logo-icon">🌿</div>
+      Food<span>Bridge</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:1rem;">
+      <span id="dash-nav-name" style="color:rgba(255,255,255,0.7); font-size:0.9rem;"></span>
+      <button class="logout-btn" onclick="goHome()">← Logout</button>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <div class="dash-header">
+    <div>
+      <div class="dash-welcome" id="dash-welcome">Welcome back!</div>
+      <div id="dash-role-badge" class="dash-role-badge" style="display:inline-block; margin-top:0.4rem;"></div>
+    </div>
+    <div style="display:flex; gap:0.8rem;">
+      <span id="dash-date" style="color:var(--gray); font-size:0.85rem; font-family:'Space Mono',monospace;"></span>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="dash-body">
+
+    <!-- RESTAURANT DASHBOARD -->
+    <div id="dash-restaurant" class="dash-tab-panel active">
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-box-icon">🍲</div>
+          <div class="stat-box-num">47</div>
+          <div class="stat-box-label">Meals Listed Today</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-icon">✅</div>
+          <div class="stat-box-num">38</div>
+          <div class="stat-box-label">Successfully Delivered</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-icon">🤝</div>
+          <div class="stat-box-num">5</div>
+          <div class="stat-box-label">NGOs Matched Today</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-icon">🌱</div>
+          <div class="stat-box-num">12kg</div>
+          <div class="stat-box-label">CO₂ Saved</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Left: Listing Form + Table -->
+        <div>
+          <div class="panel" style="margin-bottom:1.2rem;">
+            <div class="panel-header">
+              <div class="panel-title">📋 List Surplus Food</div>
+            </div>
+            <div class="listing-form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Food Name</label>
+                  <input class="form-input" type="text" placeholder="e.g. Biryani, Dal, Bread">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Category</label>
+                  <select class="form-input">
+                    <option>Cooked Meals</option>
+                    <option>Packaged Food</option>
+                    <option>Raw Vegetables</option>
+                    <option>Bakery Items</option>
+                    <option>Beverages</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Quantity (servings)</label>
+                  <input class="form-input" type="number" placeholder="e.g. 50">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Available Until</label>
+                  <input class="form-input" type="time" value="21:00">
+                </div>
+                <div class="form-group span-2">
+                  <label class="form-label">Special Notes</label>
+                  <input class="form-input" type="text" placeholder="Allergens, packaging info...">
+                </div>
+              </div>
+              <button class="btn btn-primary" style="margin-top:1rem; width:100%;" onclick="showListingSuccess()">
+                🚀 Submit & Find NGO Match
+              </button>
+              <div id="listing-success" style="display:none;" class="alert success" style="margin-top:1rem;">
+                ✅ Food listed! Algorithm is matching your nearest NGO...
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">📦 My Listings Today</div>
+            </div>
+            <table class="food-table">
+              <thead>
+                <tr>
+                  <th>Food</th>
+                  <th>Qty</th>
+                  <th>Matched NGO</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Biryani</td>
+                  <td>80</td>
+                  <td>Sewa Foundation</td>
+                  <td><span class="status-badge delivered">Delivered</span></td>
+                </tr>
+                <tr>
+                  <td>Rotis</td>
+                  <td>120</td>
+                  <td>City Shelter</td>
+                  <td><span class="status-badge matched">Matched</span></td>
+                </tr>
+                <tr>
+                  <td>Dal</td>
+                  <td>40</td>
+                  <td>—</td>
+                  <td><span class="status-badge pending">Pending</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Route + Requests -->
+        <div>
+          <div class="panel" style="margin-bottom:1.2rem;">
+            <div class="panel-header"><div class="panel-title">🗺️ Optimized Route</div></div>
+            <div style="padding:1rem;">
+              <div class="route-map">
+                <div class="route-map-icon">📍</div>
+                <p>Dijkstra's shortest path computed</p>
+                <div class="route-nodes">
+                  <span class="route-node">Your Restaurant</span>
+                  <span class="route-arrow">→</span>
+                  <span class="route-node">City Shelter</span>
+                  <span class="route-arrow">→</span>
+                  <span class="route-node">Sewa NGO</span>
+                </div>
+                <p style="margin-top:0.8rem; font-size:0.78rem; opacity:0.6;">Estimated: 3.2 km · 12 min</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">📊 Weekly Impact</div></div>
+            <div class="admin-chart">
+              <div class="chart-bars">
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:55px;"></div><div class="chart-bar-label">Mon</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:78px;"></div><div class="chart-bar-label">Tue</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:45px;"></div><div class="chart-bar-label">Wed</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:90px;"></div><div class="chart-bar-label">Thu</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:65px;"></div><div class="chart-bar-label">Fri</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:105px; background:var(--orange);"></div><div class="chart-bar-label">Sat</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:40px;"></div><div class="chart-bar-label">Sun</div></div>
+              </div>
+              <p style="font-size:0.78rem; color:var(--gray); margin-top:0.6rem; font-family:'Space Mono',monospace;">Meals redistributed per day</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NGO DASHBOARD -->
+    <div id="dash-ngo" class="dash-tab-panel">
+      <div class="alert info">🔔 3 new food matches available near your location. Algorithm has computed optimal pickup routes.</div>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-box-icon">🍽️</div>
+          <div class="stat-box-num">156</div>
+          <div class="stat-box-label">Meals Received This Week</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-icon">🏪</div>
+          <div class="stat-box-num">12</div>
+          <div class="stat-box-label">Partner Restaurants</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-icon">📍</div>
+          <div class="stat-box-num">2.4km</div>
+          <div class="stat-box-label">Avg. Delivery Distance</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-icon">👥</div>
+          <div class="stat-box-num">320</div>
+          <div class="stat-box-label">People Fed This Month</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">🍲 Available Food Nearby <span class="notif-dot"></span></div>
+            </div>
+            <div class="ngo-req">
+              <div class="ngo-req-icon">🍛</div>
+              <div>
+                <div class="ngo-req-name">Biryani — 60 servings</div>
+                <div class="ngo-req-detail">Spice Garden Restaurant · 1.2km away · Valid till 9:00 PM</div>
+              </div>
+              <button class="ngo-req-action" onclick="acceptFood(this)">Accept</button>
+            </div>
+            <div class="ngo-req">
+              <div class="ngo-req-icon">🥗</div>
+              <div>
+                <div class="ngo-req-name">Vegetable Curry — 45 servings</div>
+                <div class="ngo-req-detail">Green Leaf Café · 0.8km away · Valid till 8:30 PM</div>
+              </div>
+              <button class="ngo-req-action" onclick="acceptFood(this)">Accept</button>
+            </div>
+            <div class="ngo-req">
+              <div class="ngo-req-icon">🍞</div>
+              <div>
+                <div class="ngo-req-name">Bread Loaves — 30 pcs</div>
+                <div class="ngo-req-detail">Sunrise Bakery · 2.1km away · Valid till 7:00 PM</div>
+              </div>
+              <button class="ngo-req-action orange" onclick="acceptFood(this)">Urgent</button>
+            </div>
+            <div class="ngo-req">
+              <div class="ngo-req-icon">🍲</div>
+              <div>
+                <div class="ngo-req-name">Mixed Meals — 100 servings</div>
+                <div class="ngo-req-detail">Hotel Taj Continental · 3.4km away · Valid till 10 PM</div>
+              </div>
+              <button class="ngo-req-action" onclick="acceptFood(this)">Accept</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel" style="margin-bottom:1.2rem;">
+            <div class="panel-header"><div class="panel-title">🗺️ Optimal Pickup Route</div></div>
+            <div style="padding:1rem;">
+              <div class="route-map">
+                <div class="route-map-icon">🧭</div>
+                <p>Greedy multi-stop route optimized</p>
+                <div class="route-nodes">
+                  <span class="route-node">Your NGO</span>
+                  <span class="route-arrow">→</span>
+                  <span class="route-node">Green Leaf</span>
+                  <span class="route-arrow">→</span>
+                  <span class="route-node">Spice Garden</span>
+                </div>
+                <p style="margin-top:0.8rem; font-size:0.78rem; opacity:0.6;">Total: 4.1 km · 18 min · 105 servings</p>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">✅ Recently Received</div></div>
+            <table class="food-table">
+              <thead><tr><th>Food</th><th>From</th><th>Qty</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Rice</td><td>Biryani Hub</td><td>50</td><td><span class="status-badge delivered">Received</span></td></tr>
+                <tr><td>Dal</td><td>Annapoorna</td><td>35</td><td><span class="status-badge delivered">Received</span></td></tr>
+                <tr><td>Bread</td><td>City Bakery</td><td>20</td><td><span class="status-badge matched">In Transit</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="dash-admin" class="dash-tab-panel">
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-box-icon">🏪</div>
+          <div class="stat-box-num">134</div>
+          <div class="stat-box-label">Active Restaurants</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-icon">🤝</div>
+          <div class="stat-box-num">89</div>
+          <div class="stat-box-label">NGO Partners</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-icon">🍽️</div>
+          <div class="stat-box-num">2,847</div>
+          <div class="stat-box-label">Meals Today</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-icon">⚡</div>
+          <div class="stat-box-num">97%</div>
+          <div class="stat-box-label">Match Success Rate</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div>
+          <div class="panel" style="margin-bottom:1.2rem;">
+            <div class="panel-header">
+              <div class="panel-title">📈 Network Activity (This Week)</div>
+            </div>
+            <div class="admin-chart">
+              <div class="chart-bars" style="height:140px;">
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:80px;"></div><div class="chart-bar-label">Mon</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:105px;"></div><div class="chart-bar-label">Tue</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:70px;"></div><div class="chart-bar-label">Wed</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:125px;"></div><div class="chart-bar-label">Thu</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:95px;"></div><div class="chart-bar-label">Fri</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:140px; background:var(--orange);"></div><div class="chart-bar-label">Sat</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:60px;"></div><div class="chart-bar-label">Sun</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">🏪 Recent Restaurant Activity</div></div>
+            <table class="food-table">
+              <thead><tr><th>Restaurant</th><th>Listings</th><th>Delivered</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Spice Garden</td><td>8</td><td>7</td><td><span class="status-badge matched">Active</span></td></tr>
+                <tr><td>Green Leaf Café</td><td>5</td><td>5</td><td><span class="status-badge delivered">Completed</span></td></tr>
+                <tr><td>Sunrise Bakery</td><td>3</td><td>2</td><td><span class="status-badge pending">Pending</span></td></tr>
+                <tr><td>Hotel Taj Cont.</td><td>12</td><td>11</td><td><span class="status-badge matched">Active</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel" style="margin-bottom:1.2rem;">
+            <div class="panel-header"><div class="panel-title">⚙️ Algorithm Settings</div></div>
+            <div style="padding:1.2rem 1.5rem;">
+              <div class="form-group">
+                <label class="form-label">Matching Radius (km)</label>
+                <input class="form-input" type="range" min="1" max="20" value="5" oninput="this.nextElementSibling.textContent=this.value+'km'">
+                <div style="font-family:'Space Mono',monospace; font-size:0.85rem; color:var(--green-mid); margin-top:0.3rem;">5km</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Optimization Strategy</label>
+                <select class="form-input">
+                  <option>Greedy (Fastest)</option>
+                  <option>Dijkstra's (Optimal)</option>
+                  <option>Hybrid (Balanced)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Max Stops per Route</label>
+                <input class="form-input" type="number" value="4" min="1" max="10">
+              </div>
+              <button class="btn btn-primary" style="width:100%;">Apply Settings</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">🏘️ NGO Network</div></div>
+            <div class="ngo-req">
+              <div class="ngo-req-icon" style="background:#d1fae5;">🏠</div>
+              <div>
+                <div class="ngo-req-name">Sewa Foundation</div>
+                <div class="ngo-req-detail">Capacity: 200 · Active · 1.2km</div>
+              </div>
+              <span class="status-badge available">Online</span>
+            </div>
+            <div class="ngo-req">
+              <div class="ngo-req-icon" style="background:#dbeafe;">🏥</div>
+              <div>
+                <div class="ngo-req-name">City Shelter</div>
+                <div class="ngo-req-detail">Capacity: 150 · Active · 2.8km</div>
+              </div>
+              <span class="status-badge matched">Busy</span>
+            </div>
+            <div class="ngo-req">
+              <div class="ngo-req-icon" style="background:#fef3c7;">🏫</div>
+              <div>
+                <div class="ngo-req-name">Annapoorna Trust</div>
+                <div class="ngo-req-detail">Capacity: 300 · Active · 4.1km</div>
+              </div>
+              <span class="status-badge available">Online</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /dash-body -->
+</div><!-- /page-dashboard -->
+
+
+<!-- ═══════════════════════════════════════════
+     LOGIN MODALS
+═══════════════════════════════════════════ -->
+
+<!-- Restaurant Modal -->
+<div class="modal-overlay" id="modal-restaurant">
+  <div class="modal-box">
+    <div class="modal-header restaurant">
+      <button class="modal-close" onclick="closeModal('restaurant')">✕</button>
+      <span class="modal-icon">🏪</span>
+      <div class="modal-title">Restaurant Login</div>
+      <div class="modal-subtitle">Access your food listing dashboard</div>
+    </div>
+    <div class="modal-body">
+      <div class="demo-creds">
+        <strong>🔑 Demo Credentials:</strong>
+        Email: restaurant@demo.com &nbsp;|&nbsp; Password: demo123
+      </div>
+      <div class="form-group">
+        <label class="form-label">Restaurant Email</label>
+        <input class="form-input" type="email" id="r-email" placeholder="restaurant@gmail.com" value="restaurant@demo.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="r-pass" placeholder="••••••••" value="demo123">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Restaurant Name</label>
+        <input class="form-input" type="text" id="r-name" placeholder="Spice Garden" value="Spice Garden">
+      </div>
+      <button class="modal-submit restaurant" onclick="login('restaurant')">Login to Dashboard →</button>
+    </div>
+  </div>
+</div>
+
+<!-- NGO Modal -->
+<div class="modal-overlay" id="modal-ngo">
+  <div class="modal-box">
+    <div class="modal-header ngo">
+      <button class="modal-close" onclick="closeModal('ngo')">✕</button>
+      <span class="modal-icon">🏘️</span>
+      <div class="modal-title">NGO / Receiver Login</div>
+      <div class="modal-subtitle">Access food availability & routes</div>
+    </div>
+    <div class="modal-body">
+      <div class="demo-creds">
+        <strong>🔑 Demo Credentials:</strong>
+        Email: ngo@demo.com &nbsp;|&nbsp; Password: demo123
+      </div>
+      <div class="form-group">
+        <label class="form-label">NGO / Organization Email</label>
+        <input class="form-input" type="email" id="n-email" placeholder="ngo@foundation.org" value="ngo@demo.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="n-pass" placeholder="••••••••" value="demo123">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Organization Name</label>
+        <input class="form-input" type="text" id="n-name" placeholder="Sewa Foundation" value="Sewa Foundation">
+      </div>
+      <button class="modal-submit ngo" onclick="login('ngo')">Login to Dashboard →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Modal -->
+<div class="modal-overlay" id="modal-admin">
+  <div class="modal-box">
+    <div class="modal-header admin">
+      <button class="modal-close" onclick="closeModal('admin')">✕</button>
+      <span class="modal-icon">⚙️</span>
+      <div class="modal-title">Admin Login</div>
+      <div class="modal-subtitle">System administration & monitoring</div>
+    </div>
+    <div class="modal-body">
+      <div class="demo-creds">
+        <strong>🔑 Demo Credentials:</strong>
+        Email: admin@foodbridge.com &nbsp;|&nbsp; Password: admin123
+      </div>
+      <div class="form-group">
+        <label class="form-label">Admin Email</label>
+        <input class="form-input" type="email" id="a-email" placeholder="admin@foodbridge.com" value="admin@foodbridge.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="a-pass" placeholder="••••••••" value="admin123">
+      </div>
+      <button class="modal-submit admin" onclick="login('admin')">Login to Admin Panel →</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  // ── Page routing ──
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function goHome() {
+    showPage('page-home');
+    // reset dashboards
+    document.querySelectorAll('.dash-tab-panel').forEach(p => p.classList.remove('active'));
+  }
+
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── Modals ──
+  function openModal(role) {
+    document.getElementById('modal-' + role).classList.add('open');
+  }
+  function closeModal(role) {
+    document.getElementById('modal-' + role).classList.remove('open');
+  }
+  // Close on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('open');
+    });
+  });
+
+  // ── Login ──
+  const roleConfig = {
+    restaurant: {
+      welcome: 'Welcome back, Spice Garden! 🍛',
+      badge: '🏪 Restaurant Partner',
+      badgeClass: 'restaurant',
+      navName: 'Spice Garden',
+      panel: 'dash-restaurant',
+      nameId: 'r-name'
+    },
+    ngo: {
+      welcome: 'Welcome, Sewa Foundation! 🤝',
+      badge: '🏘️ NGO Receiver',
+      badgeClass: 'ngo',
+      navName: 'Sewa Foundation',
+      panel: 'dash-ngo',
+      nameId: 'n-name'
+    },
+    admin: {
+      welcome: 'Admin Control Center ⚙️',
+      badge: '⚙️ System Administrator',
+      badgeClass: 'admin',
+      navName: 'Admin',
+      panel: 'dash-admin',
+      nameId: null
+    }
+  };
+
+  function login(role) {
+    const cfg = roleConfig[role];
+
+    // Update welcome text with user's name if possible
+    let name = '';
+    if (cfg.nameId) {
+      name = document.getElementById(cfg.nameId).value || '';
+    }
+    document.getElementById('dash-welcome').textContent =
+      name ? 'Welcome, ' + name + '!' : cfg.welcome;
+
+    // Update badge
+    const badge = document.getElementById('dash-role-badge');
+    badge.textContent = cfg.badge;
+    badge.className = 'dash-role-badge ' + cfg.badgeClass;
+
+    // Update nav
+    document.getElementById('dash-nav-name').textContent = name || cfg.navName;
+
+    // Update date
+    document.getElementById('dash-date').textContent =
+      new Date().toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+
+    // Show correct panel
+    document.querySelectorAll('.dash-tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(cfg.panel).classList.add('active');
+
+    closeModal(role);
+    showPage('page-dashboard');
+  }
+
+  // ── Restaurant food listing success ──
+  function showListingSuccess() {
+    const el = document.getElementById('listing-success');
+    el.style.display = 'flex';
+    setTimeout(() => { el.style.display = 'none'; }, 4000);
+  }
+
+  // ── NGO accept food ──
+  function acceptFood(btn) {
+    btn.textContent = '✓ Accepted';
+    btn.style.background = '#065f46';
+    btn.disabled = true;
+  }
+</script>
+</body>
+</html>
